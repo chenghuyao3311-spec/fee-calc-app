@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="手续费计算">
+<title>币安手续费计算器</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:#f5f6f8;color:#111;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:4px 0 14px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:12px}
+label{display:block;font-size:13px;color:#666;margin:12px 0 6px}
+label:first-child{margin-top:0}
+input[type=number]{width:100%;font-size:22px;padding:10px 12px;border:1px solid #ddd;border-radius:10px}
+.levrow{display:flex;gap:10px;align-items:center}
+.levrow input[type=range]{flex:1;accent-color:#f0b90b;height:32px}
+.levrow input[type=number]{width:92px;text-align:center}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font-size:17px;padding:13px;border-radius:10px;border:1px solid #ddd;background:#fff;color:#111}
+button.on{background:#f0b90b;border-color:#f0b90b;font-weight:600}
+.out{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.out:last-child{border-bottom:none}
+.out .k{font-size:15px;color:#444}
+.out .v{font-size:22px;font-weight:600}
+.total .v{font-size:30px;color:#b8860b}
+.pos{font-size:13px;color:#888;text-align:right;margin-top:6px}
+.foot{font-size:12px;color:#999;line-height:1.6;margin-top:4px}
+</style></head><body>
+<h1>币安手续费计算器</h1>
+<div class="card">
+<label>保证金（USDT）</label>
+<input id="margin" type="number" inputmode="decimal" value="1000">
+<label>杠杆</label>
+<div class="levrow"><input id="levRange" type="range" min="1" max="100" value="20"><input id="lev" type="number" inputmode="numeric" value="20"></div>
+<label>是否挂限价单开仓</label>
+<div class="btns"><button id="loY">是</button><button id="loN">否</button></div>
+<label>是否挂止盈</label>
+<div class="btns"><button id="tpY">是</button><button id="tpN">否</button></div>
+</div>
+<div class="card">
+<div class="out"><span class="k">开仓手续费</span><span class="v" id="openFee">–</span></div>
+<div class="out"><span class="k">平仓手续费</span><span class="v" id="closeFee">–</span></div>
+<div class="out total"><span class="k">最终合计手续费</span><span class="v" id="totalFee">–</span></div>
+<div class="pos" id="posVal"></div>
+</div>
+<div class="foot">按币安 U 本位普通用户费率算：限价单 0.02%、市价单 0.05%。平仓手续费按开仓仓位价值估算，实际按平仓时仓位价值收。不含资金费率。本页纯本地计算，不联网、不登录。</div>
+<script>
+var lo=true,tp=true;
+function fmt(n){return n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT'}
+function calc(){
+ var m=parseFloat(document.getElementById('margin').value)||0;
+ var l=parseFloat(document.getElementById('lev').value)||0;
+ var pos=m*l;
+ var of=pos*(lo?0.0002:0.0005), cf=pos*(tp?0.0002:0.0005);
+ document.getElementById('openFee').textContent=fmt(of);
+ document.getElementById('closeFee').textContent=fmt(cf);
+ document.getElementById('totalFee').textContent=fmt(of+cf);
+ document.getElementById('posVal').textContent='仓位价值 '+pos.toLocaleString('zh-CN')+' USDT';
+ document.getElementById('loY').className=lo?'on':'';document.getElementById('loN').className=lo?'':'on';
+ document.getElementById('tpY').className=tp?'on':'';document.getElementById('tpN').className=tp?'':'on';
+}
+document.getElementById('margin').addEventListener('input',calc);
+document.getElementById('lev').addEventListener('input',function(){document.getElementById('levRange').value=this.value;calc()});
+document.getElementById('levRange').addEventListener('input',function(){document.getElementById('lev').value=this.value;calc()});
+document.getElementById('loY').onclick=function(){lo=true;calc()};
+document.getElementById('loN').onclick=function(){lo=false;calc()};
+document.getElementById('tpY').onclick=function(){tp=true;calc()};
+document.getElementById('tpN').onclick=function(){tp=false;calc()};
+calc();
+</script></body></html>
