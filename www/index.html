@@ -2,35 +2,55 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="手续费计算">
+<meta name="theme-color" content="#070b14">
 <title>币安手续费计算器</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:#f5f6f8;color:#111;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
-h1{font-size:20px;margin:4px 0 14px}
-.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:12px}
-label{display:block;font-size:13px;color:#666;margin:12px 0 6px}
+:root{--bg:#070b14;--panel:rgba(16,24,42,.78);--line:rgba(94,234,212,.18);--txt:#e8f1ff;--mut:#8fa3c0;--yel:#f0b90b;--cyn:#2ee6c8;--grn:#2ee6a8;--red:#ff5c7a}
+body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;color:var(--txt);min-height:100vh;
+background:
+ radial-gradient(600px 320px at 85% -60px,rgba(240,185,11,.20),transparent 60%),
+ radial-gradient(700px 420px at -10% 30%,rgba(46,230,200,.14),transparent 60%),
+ linear-gradient(rgba(94,234,212,.045) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(94,234,212,.045) 1px,transparent 1px),
+ var(--bg);
+background-size:auto,auto,34px 34px,34px 34px,auto;
+padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))}
+.head{display:flex;align-items:center;gap:10px;margin:2px 2px 16px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cyn);box-shadow:0 0 10px var(--cyn),0 0 22px rgba(46,230,200,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-size:21px;margin:0;letter-spacing:2px;font-weight:700}
+h1 b{color:var(--yel);text-shadow:0 0 14px rgba(240,185,11,.55)}
+.sub{margin-left:auto;font-size:11px;letter-spacing:2px;color:var(--mut)}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:14px;
+box-shadow:0 0 0 1px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(8px)}
+.card:before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyn),var(--yel),transparent);opacity:.75}
+label{display:block;font-size:12px;letter-spacing:2px;color:var(--mut);margin:16px 0 7px}
 label:first-child{margin-top:0}
-input[type=number]{width:100%;font-size:22px;padding:10px 12px;border:1px solid #ddd;border-radius:10px}
-.levrow{display:flex;gap:10px;align-items:center}
-.levrow input[type=range]{flex:1;accent-color:#f0b90b;height:32px}
-.levrow input[type=number]{width:92px;text-align:center}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button{font-size:17px;padding:13px;border-radius:10px;border:1px solid #ddd;background:#fff;color:#111}
-button.on{background:#f0b90b;border-color:#f0b90b;font-weight:600}
-.out{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid #f0f0f0}
-.out:last-child{border-bottom:none}
-.out .k{font-size:15px;color:#444}
-.out .v{font-size:22px;font-weight:600}
-.total .v{font-size:30px;color:#b8860b}
-.pos{font-size:13px;color:#888;text-align:right;margin-top:6px}
-.foot{font-size:12px;color:#999;line-height:1.6;margin-top:4px}
+input[type=number]{width:100%;font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;padding:11px 13px;border-radius:12px;
+border:1px solid rgba(143,163,192,.28);background:rgba(4,8,16,.72);color:var(--txt);outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=number]:focus{border-color:var(--cyn);box-shadow:0 0 0 3px rgba(46,230,200,.16),0 0 16px rgba(46,230,200,.25)}
+.levrow{display:flex;gap:12px;align-items:center}
+.levrow input[type=range]{flex:1;accent-color:var(--yel);height:34px}
+.levrow input[type=number]{width:94px;text-align:center;color:var(--yel)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{font-size:16px;padding:13px;border-radius:12px;border:1px solid rgba(143,163,192,.28);background:rgba(4,8,16,.55);color:var(--mut);transition:all .15s}
+button.on{background:linear-gradient(180deg,#ffd34d,var(--yel));border-color:var(--yel);color:#1a1400;font-weight:700;
+box-shadow:0 0 16px rgba(240,185,11,.45),inset 0 1px 0 rgba(255,255,255,.55)}
+.out{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px dashed rgba(143,163,192,.18)}
+.out:last-of-type{border-bottom:none}
+.out .k{font-size:14px;color:var(--mut);letter-spacing:1px}
+.out .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(232,241,255,.18)}
+.total .v{font-size:31px;color:var(--yel);text-shadow:0 0 18px rgba(240,185,11,.55)}
+.pos{font-size:12px;letter-spacing:1px;color:var(--mut);text-align:right;margin-top:8px;font-variant-numeric:tabular-nums}
+.foot{font-size:12px;color:#66799a;line-height:1.7;margin:2px 4px 0}
 </style></head><body>
-<h1>币安手续费计算器</h1>
+<div class="head"><span class="dot"></span><h1>币安<b>手续费</b>计算器</h1><span class="sub">FEE · CALC</span></div>
 <div class="card">
 <label>保证金（USDT）</label>
 <input id="margin" type="number" inputmode="decimal" value="1000">
@@ -77,8 +97,9 @@ function calc(){
   var net=gross-of-cf, roe=net/m*100;
   netEl.textContent=(net>=0?'+':'')+fmt(net);
   roeEl.textContent=(roe>=0?'+':'')+roe.toFixed(2)+'%';
-  netEl.style.color=roeEl.style.color=net>=0?'#0a7d33':'#c0392b';
- }else{netEl.textContent='–';roeEl.textContent='–';netEl.style.color=roeEl.style.color='';}
+  netEl.style.color=roeEl.style.color=net>=0?'#2ee6a8':'#ff5c7a';
+  netEl.style.textShadow=roeEl.style.textShadow=net>=0?'0 0 16px rgba(46,230,168,.5)':'0 0 16px rgba(255,92,122,.5)';
+ }else{netEl.textContent='–';roeEl.textContent='–';netEl.style.color=roeEl.style.color='';netEl.style.textShadow=roeEl.style.textShadow='';}
  document.getElementById('posVal').textContent='仓位价值 '+pos.toLocaleString('zh-CN')+' USDT';
  document.getElementById('loY').className=lo?'on':'';document.getElementById('loN').className=lo?'':'on';
  document.getElementById('tpY').className=tp?'on':'';document.getElementById('tpN').className=tp?'':'on';
