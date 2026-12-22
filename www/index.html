@@ -40,30 +40,55 @@ button.on{background:#f0b90b;border-color:#f0b90b;font-weight:600}
 <div class="btns"><button id="loY">是</button><button id="loN">否</button></div>
 <label>是否挂止盈</label>
 <div class="btns"><button id="tpY">是</button><button id="tpN">否</button></div>
+<label>方向</label>
+<div class="btns"><button id="dirS">做空</button><button id="dirL">做多</button></div>
+<label>入场价（USDT）</label>
+<input id="entry" type="number" inputmode="decimal" value="1500">
+<label>目标价（USDT）</label>
+<input id="target" type="number" inputmode="decimal" value="1400">
 </div>
 <div class="card">
 <div class="out"><span class="k">开仓手续费</span><span class="v" id="openFee">–</span></div>
 <div class="out"><span class="k">平仓手续费</span><span class="v" id="closeFee">–</span></div>
 <div class="out total"><span class="k">最终合计手续费</span><span class="v" id="totalFee">–</span></div>
+<div class="out"><span class="k">目标价净盈亏</span><span class="v" id="netPnl">–</span></div>
+<div class="out"><span class="k">收益率（对保证金）</span><span class="v" id="roe">–</span></div>
 <div class="pos" id="posVal"></div>
 </div>
-<div class="foot">按币安 U 本位普通用户费率算：限价单 0.02%、市价单 0.05%。平仓手续费按开仓仓位价值估算，实际按平仓时仓位价值收。不含资金费率。本页纯本地计算，不联网、不登录。</div>
+<div class="foot">按币安 U 本位普通用户费率算：限价单 0.02%、市价单 0.05%。平仓手续费按目标价仓位价值算。净盈亏 = 价格盈亏 − 开仓费 − 平仓费，不含资金费率。本页纯本地计算，不联网、不登录。</div>
 <script>
-var lo=true,tp=true;
+var lo=true,tp=true,short=true;
 function fmt(n){return n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT'}
 function calc(){
  var m=parseFloat(document.getElementById('margin').value)||0;
  var l=parseFloat(document.getElementById('lev').value)||0;
+ var entry=parseFloat(document.getElementById('entry').value)||0;
+ var target=parseFloat(document.getElementById('target').value)||0;
  var pos=m*l;
- var of=pos*(lo?0.0002:0.0005), cf=pos*(tp?0.0002:0.0005);
+ var qty=entry>0?pos/entry:0;
+ var of=pos*(lo?0.0002:0.0005);
+ var cf=(entry>0&&target>0?qty*target:pos)*(tp?0.0002:0.0005);
  document.getElementById('openFee').textContent=fmt(of);
  document.getElementById('closeFee').textContent=fmt(cf);
  document.getElementById('totalFee').textContent=fmt(of+cf);
+ var netEl=document.getElementById('netPnl'),roeEl=document.getElementById('roe');
+ if(entry>0&&target>0&&m>0){
+  var gross=short?qty*(entry-target):qty*(target-entry);
+  var net=gross-of-cf, roe=net/m*100;
+  netEl.textContent=(net>=0?'+':'')+fmt(net);
+  roeEl.textContent=(roe>=0?'+':'')+roe.toFixed(2)+'%';
+  netEl.style.color=roeEl.style.color=net>=0?'#0a7d33':'#c0392b';
+ }else{netEl.textContent='–';roeEl.textContent='–';netEl.style.color=roeEl.style.color='';}
  document.getElementById('posVal').textContent='仓位价值 '+pos.toLocaleString('zh-CN')+' USDT';
  document.getElementById('loY').className=lo?'on':'';document.getElementById('loN').className=lo?'':'on';
  document.getElementById('tpY').className=tp?'on':'';document.getElementById('tpN').className=tp?'':'on';
+ document.getElementById('dirS').className=short?'on':'';document.getElementById('dirL').className=short?'':'on';
 }
 document.getElementById('margin').addEventListener('input',calc);
+document.getElementById('entry').addEventListener('input',calc);
+document.getElementById('target').addEventListener('input',calc);
+document.getElementById('dirS').onclick=function(){short=true;calc()};
+document.getElementById('dirL').onclick=function(){short=false;calc()};
 document.getElementById('lev').addEventListener('input',function(){document.getElementById('levRange').value=this.value;calc()});
 document.getElementById('levRange').addEventListener('input',function(){document.getElementById('lev').value=this.value;calc()});
 document.getElementById('loY').onclick=function(){lo=true;calc()};
