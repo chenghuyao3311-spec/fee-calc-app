@@ -57,7 +57,7 @@ button.on{background:#f0b90b;border-color:#f0b90b;font-weight:600}
 </div>
 <div class="foot">按币安 U 本位普通用户费率算：限价单 0.02%、市价单 0.05%。平仓手续费按目标价仓位价值算。净盈亏 = 价格盈亏 − 开仓费 − 平仓费，不含资金费率。本页纯本地计算，不联网、不登录。</div>
 <script>
-var lo=true,tp=true,short=true;
+var lo=false,tp=false,short=true;
 function fmt(n){return n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT'}
 function calc(){
  var m=parseFloat(document.getElementById('margin').value)||0;
